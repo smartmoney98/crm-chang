@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>CRM Chang — Móvil V5</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            --dark:   #0f1923;
+            --navy:   #152030;
+            --accent: #e8a020;
+            --acc2:   #f5c040;
+            --green:  #27ae60;
+            --red:    #e74c3c;
+            --yel:    #f39c12;
+            --blue:   #2980b9;
+            --border: #e2e8f0;
+            --muted:  #94a3b8;
+            --text:   #1e293b;
+            --bg:     #f4f7fb;
+            --card:   #ffffff;
+            --r:      16px;
+            --nav-h:  60px;
+            --bot-h:  70px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); 
+            min-height: 100vh; -webkit-tap-highlight-color: transparent; padding-bottom: calc(var(--bot-h) + 20px);
+        }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        input, select, textarea, button { font-family: inherit; outline: none; border: none; }
+
+        /* ── LOGIN ── */
+        #loginScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; padding: 20px;
+        }
+        .login-box {
+            background: var(--card); padding: 35px 24px; border-radius: var(--r); width: 100%; max-width: 340px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .login-box h1 { color: var(--navy); margin-bottom: 24px; font-size: 26px; }
+        .login-box h1 span { color: var(--accent); }
+        .user-input {
+            width: 100%; padding: 14px; font-size: 16px; text-align: center; font-weight: 600;
+            border: 2px solid var(--border); border-radius: 10px; margin-bottom: 12px;
+        }
+        .pin-input {
+            width: 100%; padding: 14px; font-size: 22px; text-align: center; letter-spacing: 8px;
+            border: 2px solid var(--border); border-radius: 10px; margin-bottom: 16px; font-weight: 700;
+        }
+        .user-input:focus, .pin-input:focus { border-color: var(--accent); }
+        .btn-login {
+            width: 100%; background: var(--accent); color: var(--dark); padding: 16px;
+            border-radius: 10px; font-weight: 700; font-size: 16px; margin-bottom: 16px;
+        }
+        .emerg-link { color: var(--muted); font-size: 13px; text-decoration: underline; }
+
+        /* ── TOP NAV ── */
+        nav {
+            background: var(--navy); color: white; height: var(--nav-h); display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; position: fixed; top: 0; width: 100%; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-title { font-weight: 800; font-size: 20px; font-family: 'Syne', sans-serif; }
+        .nav-title span { color: var(--accent); }
+        .nav-user { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px;}
+
+        /* ── APP HEADER ── */
+        .app-header { margin-top: var(--nav-h); padding: 20px 16px; background: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .search-bar { display: flex; background: var(--bg); border-radius: 10px; padding: 12px 16px; align-items: center; gap: 12px; margin-bottom: 16px; border: 1px solid var(--border); }
+        .search-bar input { background: transparent; width: 100%; font-size: 15px; color: var(--navy); }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .filters { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-behavior: smooth; flex-grow: 1; }
+        .filters::-webkit-scrollbar { display: none; }
+        .filter-btn { background: var(--bg); color: var(--text); padding: 8px 16px; border-radius: 24px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid var(--border); }
+        .filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+        .btn-export { background: #107c41; color: white; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; margin-left: 10px; }
+
+        /* ── CARDS ── */
+        .list-container { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+        .card { background: white; border-radius: var(--r); padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.02); position: relative; }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .card-name { font-weight: 800; font-size: 17px; color: var(--navy); margin-bottom: 4px; }
+        .card-date { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); padding: 4px 8px; border-radius: 6px; }
+        .card-contact { font-size: 13px; color: var(--text-light); margin-bottom: 8px; }
+        .card-project { font-size: 14px; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+        .card-project i { color: var(--muted); }
+        .card-value { font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;}
+
+        .card-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg); color: var(--text); }
+        /* Colores del Pipeline */
+        .card.s-Ganado---Cerrado .card-status { background: rgba(39, 174, 96, 0.1); color: var(--green); }
+        .card.s-Perdido .card-status { background: rgba(231, 76, 60, 0.1); color: var(--red); }
+        .card.s-Prospecto .card-status { background: rgba(41, 128, 185, 0.1); color: var(--blue); }
+        .card.s-En-Espera .card-status { background: rgba(243, 156, 18, 0.1); color: var(--yel); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        .card-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; border-top: 1px solid var(--border); padding-top: 16px; }
+        .btn-action { padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .btn-gestiones { background: var(--bg); color: var(--navy); }
+        .btn-wsp { background: #25D366; color: white; }
+        .btn-edit { background: white; color: var(--muted); border: 1px solid var(--border); width: 44px; padding: 0; }
+
+        .fab { position: fixed; bottom: 24px; right: 20px; width: 60px; height: 60px; border-radius: 30px; background: var(--accent); color: var(--dark); display: flex; justify-content: center; align-items: center; box-shadow: 0 6px 16px rgba(232, 160, 32, 0.4); z-index: 90; }
+
+        /* ── MODALS ── */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,25,35,0.85); backdrop-filter: blur(4px); z-index: 200; display: none; justify-content: center; align-items: flex-end; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 20px; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; }
+        @keyframes slideUp { from{transform: translateY(100%);} to{transform: translateY(0);} }
+        .m-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .m-header h2 { font-size: 20px; color: var(--navy); }
+        .btn-close-m { background: var(--bg); color: var(--text); width: 36px; height: 36px; border-radius: 18px; display: flex; justify-content: center; align-items: center; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+        .form-control { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: var(--bg); color: var(--text); }
+        .form-control:focus { border-color: var(--accent); background: white; }
+        .row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+        .btn-save { width: 100%; background: var(--navy); color: white; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; margin-top: 10px; }
+        .btn-delete { width: 100%; background: transparent; color: var(--red); padding: 16px; border-radius: 12px; font-weight: 700; font-size: 15px; margin-top: 10px; border: 1px solid rgba(231, 76, 60, 0.3); }
+
+        /* Timeline Gestiones */
+        .client-name-badge { background: var(--bg); padding: 12px; border-radius: 10px; font-weight: 700; color: var(--navy); margin-bottom: 20px; text-align: center; }
+        .timeline-container { flex-grow: 1; overflow-y: auto; padding-left: 20px; border-left: 2px solid var(--border); margin-bottom: 24px; margin-left: 10px; padding-bottom: 10px; }
+        .timeline-item { position: relative; margin-bottom: 24px; }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .timeline-marker { position: absolute; left: -27px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid white; box-shadow: 0 0 0 1px var(--border); }
+        .tl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .tl-type { font-size: 13px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 4px;}
+        .tl-time { font-size: 11px; font-weight: 600; color: var(--muted); }
+        .tl-content { background: var(--bg); padding: 12px 14px; border-radius: 0 12px 12px 12px; font-size: 14px; color: var(--text); line-height: 1.4; border: 1px solid rgba(0,0,0,0.02); margin-bottom: 6px;}
+        .tl-next-action { font-size: 12px; font-weight: 600; color: var(--blue); display: flex; align-items: center; gap: 4px;}
+
+        .new-gestion-box { background: white; border-top: 1px solid var(--border); padding-top: 16px; margin-top: auto; }
+
+        /* TOASTS */
+        #autoToast { position: fixed; bottom: 90px; right: 20px; background: rgba(21, 32, 48, 0.95); color: #fff; padding: 10px 16px; border-radius: 30px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 1000; pointer-events: none; }
+        #toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: white; color: var(--navy); padding: 14px 24px; border-radius: 30px; font-size: 14px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.15); display: none; z-index: 1000; white-space: nowrap; align-items: center; gap: 10px; }
+        
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="login-box">
+        <h1>CHANG <span>MÓVIL</span></h1>
+        <input type="text" id="userInput" class="user-input" placeholder="Usuario (Ej. junior.e)">
+        <input type="password" id="pinInput" class="pin-input" placeholder="PIN" maxlength="4">
+        
+        <div id="emergErr1" style="color:var(--red); font-size:13px; font-weight:600; margin-bottom:15px; display:none;">Credenciales incorrectas</div>
+        <button class="btn-login" onclick="login()">Ingresar al Sistema</button>
+        <div style="margin-top:24px;">
+            <span class="emerg-link" onclick="document.getElementById('modalEmergencia').classList.add('show')">¿Administrador?</span>
+        </div>
+    </div>
+</div>
+
+<nav id="appNav" style="display:none;">
+    <div class="nav-title">CHANG <span>CRM</span></div>
+    <div class="nav-user">
+        <i data-lucide="user-circle" width="16"></i> <span id="userName">Vendedor</span>
+        <button onclick="logout()" style="background:transparent; color:white; margin-left:8px;"><i data-lucide="log-out" width="16"></i></button>
+    </div>
+</nav>
+
+<div id="appMain" style="display:none;">
+    <div class="app-header">
+        <div style="margin-bottom:12px; font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:1px;" id="lblUnidad">Unidad: Cargando...</div>
+        <div class="search-bar">
+            <i data-lucide="search" width="20" color="var(--muted)"></i>
+            <input type="text" id="searchInput" placeholder="Buscar cliente..." onkeyup="renderList()">
+        </div>
+        <div class="header-actions">
+            <div class="filters">
+                <button class="filter-btn active" onclick="setFilter('todos', this)">Todos</button>
+                <button class="filter-btn" onclick="setFilter('Prospecto', this)">Prospectos</button>
+                <button class="filter-btn" onclick="setFilter('Ganado – Cerrado', this)">Ganados</button>
+                <button class="filter-btn" onclick="setFilter('Perdido', this)">Perdidos</button>
+            </div>
+            <button class="btn-export" onclick="exportarExcel()"><i data-lucide="download" width="16"></i> Excel</button>
+        </div>
+    </div>
+
+    <div class="list-container" id="listContainer"></div>
+    <button class="fab" onclick="openProspectModal()"><i data-lucide="plus" width="26"></i></button>
+</div>
+
+<!-- MODAL: FICHA COMERCIAL -->
+<div class="modal" id="modalProspecto">
+    <div class="modal-content">
+        <div class="m-header">
+            <h2 id="mTitle">Ficha Comercial</h2>
+            <button class="btn-close-m" onclick="closeModal('modalProspecto')"><i data-lucide="x" width="20"></i></button>
+        </div>
+        <input type="hidden" id="pId">
+        
+        <div class="form-group">
+            <label>Nombre del Cliente</label>
+            <input type="text" id="pNombre" class="form-control" placeholder="Nombre de empresa o persona">
+        </div>
+        
+        <div class="row-inputs">
+            <div class="form-group">
+                <label>Teléfono (WhatsApp)</label>
+                <input type="tel" id="pTelefono" class="form-control" placeholder="Ej. 999888777">
+            </div>
+            <div class="form-group" id="wrapperValor">
+                <label>Valor Estimado ($)</label>
+                <input type="number" id="pValor" class="form-control" placeholder="Monto">
+            </div>
+        </div>
+
+        <div class="form-group" id="wrapperContacto">
+            <label>Contacto Visitado (Nombre + Cargo)</label>
+            <input type="text" id="pContacto" class="form-control" placeholder="Ej. Ing. Carlos Pérez - Gerente">
+        </div>
+
+        <div class="form-group" id="wrapperEtapa">
+            <label>Etapa del Proyecto</label>
+            <select id="pEtapa" class="form-control">
+                <option value="No Aplica">No Aplica / Sin Proyecto</option>
+                <option value="Ing. Básica / EIA">Ing. Básica / EIA</option>
+                <option value="Ing. De detalle">Ing. De detalle</option>
+                <option value="En exploración">En exploración</option>
+                <option value="En ejecución">En ejecución</option>
+                <option value="Ejecutado">Ejecutado</option>
+                <option value="Postergado">Postergado</option>
+                <option value="Cancelado">Cancelado</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Estado Pipeline</label>
+            <select id="pEstado" class="form-control" onchange="checkPerdido()">
+                <option value="Prospecto">Prospecto</option>
+                <option value="Contacto Inicial">Contacto Inicial</option>
+                <option value="Propuesta Enviada">Propuesta Enviada</option>
+                <option value="Negociación">Negociación</option>
+                <option value="Pendiente Aprobación">Pendiente Aprobación</option>
+                <option value="En Espera">En Espera</option>
+                <option value="Ganado – Cerrado">Ganado – Cerrado</option>
+                <option value="Perdido">Perdido</option>
+            </select>
+        </div>
+        
+        <div class="form-group" id="divMotivo" style="display:none; background: #fff5f5; padding: 10px; border-radius: 10px; border: 1px solid #fed7d7;">
+            <label style="color: var(--red);">Motivo de Pérdida</label>
+            <select id="pMotivo" class="form-control" style="border-color: var(--red);">
+                <option value="Precio no competitivo">Precio no competitivo</option>
+                <option value="Competidor ganó">Competidor ganó</option>
+                <option value="Sin presupuesto">Sin presupuesto</option>
+                <option value="Decisión postergada">Decisión postergada</option>
+                <option value="Sin respuesta">Sin respuesta</option>
+                <option value="Producto no disponible">Producto no disponible</option>
+            </select>
+        </div>
+
+        <button class="btn-save" onclick="saveProspect()">Guardar Cambios</button>
+        <button id="btnEliminar" class="btn-delete" style="display:none;" onclick="deleteProspect()">Eliminar Prospecto</button>
+    </div>
+</div>
+
+<!-- MODAL: GESTIONES -->
+<div class="modal" id="modalGestiones">
+    <div class="modal-content" style="height: 92vh;">
+        <div class="m-header" style="margin-bottom: 10px;">
+            <h2>Control de Gestiones</h2>
+            <button class="btn-close-m" onclick="closeModal('modalGestiones')"><i data-lucide="x" width="20"></i></button>
+        </div>
+        
+        <div class="client-name-badge" id="gClientName">Cargando...</div>
+        <input type="hidden" id="gProspectId">
+
+        <div class="timeline-container" id="timelineContainer"></div>
+
+        <div class="new-gestion-box" style="max-height: 48vh; overflow-y: auto; padding-right: 5px;">
+            <div class="row-inputs">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="font-size:11px;">Tipo de Gestión</label>
+                    <select id="gTipo" class="form-control" style="padding: 10px;"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="font-size:11px;">Estado Registro</label>
+                    <select id="gRegistro" class="form-control" style="padding: 10px;">
+                        <option value="Completado">Completado</option>
+                        <option value="En proceso">En proceso</option>
+                        <option value="En espera">En espera</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-bottom:10px; margin-top:10px;">
+                <label style="font-size:11px;">Condición de Venta</label>
+                <select id="gCondicion" class="form-control" style="padding: 10px;">
+                    <option value="N/A">N/A (Solo gestión/visita)</option>
+                    <option value="A Título Gratuito">A Título Gratuito</option>
+                    <option value="Contado c/d">Contado c/d</option>
+                    <option value="Contado efectivo">Contado efectivo</option>
+                    <option value="Contado especial">Contado especial</option>
+                    <option value="Crédito especial">Crédito especial</option>
+                    <option value="Contado (7,15,30 Días)">Contado (7,15,30 Días)</option>
+                    <option value="Cheque al día o Cheque (7,15,30,60 Días)">Cheque al día o Cheque (7,15,30,60 Días)</option>
+                    <option value="Crédito Especial (15,30, 45, 60 Días)">Crédito Especial (15,30, 45, 60 Días)</option>
+                    <option value="Factura (7, 15, 30 días)">Factura (7, 15, 30 días)</option>
+                    <option value="Letra (30, 45, 60, 75 días)">Letra (30, 45, 60, 75 días)</option>
+                </select>
+            </div>
+
+            <div class="row-inputs" style="margin-bottom:10px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="font-size:11px;">Fecha Recibido</label>
+                    <input type="date" id="gFechaRecibido" class="form-control" style="padding: 10px;" onchange="calcularSemaforo()">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="font-size:11px;">Fecha Entrega</label>
+                    <input type="date" id="gFechaEntrega" class="form-control" style="padding: 10px;" onchange="calcularSemaforo()">
+                </div>
+            </div>
+            <div id="gSemaforo" style="font-size: 11px; font-weight: bold; text-align: center; margin-bottom: 10px; display: none; padding: 6px; border-radius: 6px; background: var(--bg);"></div>
+
+            <div class="form-group" style="margin-bottom:10px;">
+                <label style="font-size:11px;">Próxima Acción</label>
+                <select id="gProxima" class="form-control" style="padding: 10px; color:var(--blue); font-weight:600;">
+                    <option value="Hacer seguimiento">Hacer seguimiento</option>
+                    <option value="Llamar al cliente">Llamar al cliente</option>
+                    <option value="Visitar cliente">Visitar cliente</option>
+                    <option value="Enviar cotización">Enviar cotización</option>
+                    <option value="Esperar respuesta">Esperar respuesta</option>
+                    <option value="Confirmar pago">Confirmar pago</option>
+                    <option value="Coordinar despacho">Coordinar despacho</option>
+                    <option value="Escalar a gerencia">Escalar a gerencia</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <button id="btnGPS" type="button" class="btn-action" style="background:var(--bg); border: 1px solid var(--border); color:var(--text); flex:1; font-size:12px; padding: 12px;" onclick="capturarGPS()">
+                    <i data-lucide="map-pin" width="16"></i> Capturar GPS
+                </button>
+                <input type="hidden" id="gGPS" value="">
+            </div>
+
+            <textarea id="gNota" class="form-control" rows="2" placeholder="Detalle lo conversado o acordado..." style="margin-bottom: 10px; border: 1px solid var(--border);"></textarea>
+            <button class="btn-save" onclick="saveGestion()">Registrar Gestión</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalEmergencia" class="modal">
+    <div class="modal-content" style="border-radius:24px; padding: 30px 24px;">
+        <div class="m-header"><h2>Acceso Admin</h2><button class="btn-close-m" onclick="closeModal('modalEmergencia')"><i data-lucide="x" width="16"></i></button></div>
+        <input type="password" id="emergAdminPass" class="form-control" placeholder="PIN Maestro" style="margin-bottom:20px; text-align:center; letter-spacing:4px; font-size: 18px;">
+        <button class="btn-save" style="background:var(--dark);" onclick="emergLogin()">Forzar Ingreso</button>
+    </div>
+</div>
+
+<div id="toast"><span id="tIcon"></span> <span id="tMsg"></span></div>
+<div id="autoToast">💾 <span>Guardado automático</span></div>
+
+<script>
+// ── CONFIGURACIÓN DE UNIDADES ──
+const CONFIG_UNIDADES = {
+    'Distribución': { mostrarEtapaProyecto: false, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita en Tienda', 'Visita en Ruta', 'WhatsApp', 'Llamada Telefónica', 'Email'] },
+    'Distribución Conos': { mostrarEtapaProyecto: false, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita en Tienda', 'Visita en Ruta', 'WhatsApp', 'Llamada Telefónica', 'Email'] },
+    'Distribución Provincia': { mostrarEtapaProyecto: false, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita en Ruta', 'Llamada Telefónica', 'WhatsApp', 'Email'] },
+    'Producto Cable y Placas': { mostrarEtapaProyecto: false, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita Presencial', 'WhatsApp', 'Llamada Telefónica', 'Email'] },
+    'Retail': { mostrarEtapaProyecto: false, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita en Tienda', 'Visita en Feria', 'WhatsApp', 'Llamada Telefónica'] },
+    'Industrial': { mostrarEtapaProyecto: true, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita Presencial', 'Reunión Virtual', 'Email', 'Llamada Telefónica', 'WhatsApp'] },
+    'Minería y Proyectos': { mostrarEtapaProyecto: true, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita Presencial', 'Reunión Virtual', 'Email', 'Llamada Telefónica', 'WhatsApp'] },
+    'Corporativo': { mostrarEtapaProyecto: true, mostrarContactoCargo: true, mostrarValorEstimado: true, tiposGestion: ['Visita Presencial', 'Email', 'Llamada Telefónica', 'Reunión Virtual'] }
+};
+
+// ── USUARIOS REALES (BASE DE DATOS) ──
+const USERS = {
+    'junior.e':   { pin: '1234', name: 'Junior Espinoza Popayan', unidad: 'Distribución' },
+    'dinner.b':   { pin: '1234', name: 'Dinner Ballena Ravina', unidad: 'Distribución' },
+    'roberto.m':  { pin: '1234', name: 'Roberto Medina Ayala', unidad: 'Distribución' },
+    'felix.r':    { pin: '1234', name: 'Felix Revoredo Carbajo', unidad: 'Distribución' },
+    'efrain.g':   { pin: '1234', name: 'Efrain Oscar Garrido Castro', unidad: 'Distribución' },
+    'juan.r':     { pin: '1234', name: 'Juan Carlos Rubio Vilchez', unidad: 'Distribución' },
+    'hector.t':   { pin: '1234', name: 'Hector Tuanama Diaz', unidad: 'Distribución' },
+    'richard.s':  { pin: '1234', name: 'Richard Jesus Santana Seminario', unidad: 'Distribución Conos' },
+    'katty.n':    { pin: '1234', name: 'Katty Yuliana Nieto Mamani', unidad: 'Distribución Conos' },
+    'carmen.c':   { pin: '1234', name: 'Carmen Rosa Chumpitaz Ramos', unidad: 'Distribución Conos' },
+    'fernando.v': { pin: '1234', name: 'Fernando Vasquez Perez', unidad: 'Distribución' },
+    'brayan.n':   { pin: '1234', name: 'Bryan Eusebio Nuñuvero Ango', unidad: 'Distribución' },
+    'edinson.p':  { pin: '1234', name: 'Edinson Paima Fernandez', unidad: 'Distribución Provincia' },
+    'cesar.d':    { pin: '1234', name: 'Cesar De La Cruz Delgado', unidad: 'Distribución Provincia' },
+    'carlos.o':   { pin: '1234', name: 'Carlos Evelio Ormeño Moron', unidad: 'Producto Cable y Placas' },
+    'armando.s':  { pin: '1234', name: 'Armando Silva Chistama', unidad: 'Retail' },
+    'jessica.m':  { pin: '1234', name: 'Jessica Medina Portocarrero', unidad: 'Retail' },
+    'julie.r':    { pin: '1234', name: 'Julie Paola Rosas Candiotte', unidad: 'Retail' },
+    'karen.l':    { pin: '1234', name: 'Karen Patricia Languasco Casazola', unidad: 'Retail' },
+    'aldo.g':     { pin: '1234', name: 'Aldo Omar Gonzales Merino', unidad: 'Retail' },
+    'maria.e':    { pin: '1234', name: 'Maria Noelia Enriquez Santa', unidad: 'Industrial' },
+    'pyer.o':     { pin: '1234', name: 'Pyer Angelo Olivera Santos', unidad: 'Industrial' },
+    'diego.a':    { pin: '1234', name: 'Diego Alvites Alvites', unidad: 'Industrial' },
+    'guillermo.t':{ pin: '1234', name: 'Guillermo Tuanama Tuanama', unidad: 'Minería y Proyectos' },
+    'alejandro.z':{ pin: '1234', name: 'Alejandro Zorrilla Castro', unidad: 'Minería y Proyectos' },
+    'admin':      { pin: '9999', name: 'Administrador Sistema', unidad: 'Corporativo' }
+};
+
+let currentLogin = null; let currentUser = null; let misProspectos = []; let currentFilter = 'todos'; let dirty = false;
+
+function getShortDate() { const m = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']; const d = new Date(); return `${d.getDate()} ${m[d.getMonth()]}`; }
+function getTime() { const d = new Date(); return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0'); }
+
+document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); checkAuth(); });
+
+function checkAuth() { 
+    const savedUser = localStorage.getItem('chang_active_user'); 
+    if(savedUser && USERS[savedUser]) bootUser(savedUser); 
+}
+
+function login() { 
+    const userInput = document.getElementById('userInput').value.trim().toLowerCase();
+    const pinInput = document.getElementById('pinInput').value;
+    if(USERS[userInput] && USERS[userInput].pin === pinInput) { 
+        localStorage.setItem('chang_active_user', userInput); 
+        bootUser(userInput); 
+        toast('✅', 'Bienvenido'); 
+    } else { document.getElementById('emergErr1').style.display = 'block'; } 
+}
+
+function emergLogin() { if(document.getElementById('emergAdminPass').value === 'admin123') { closeModal('modalEmergencia'); localStorage.setItem('chang_active_user', 'admin'); bootUser('admin'); } else { alert("Error"); } }
+function logout() { localStorage.removeItem('chang_active_user'); location.reload(); }
+
+function bootUser(userId) {
+    currentLogin = userId; currentUser = USERS[userId];
+    document.getElementById('loginScreen').style.display = 'none'; 
+    document.getElementById('appNav').style.display = 'flex'; 
+    document.getElementById('appMain').style.display = 'block'; 
+    
+    // Nombre formateado (Ej: Junior E.)
+    const nameParts = currentUser.name.split(' ');
+    document.getElementById('userName').textContent = nameParts[0] + ' ' + (nameParts[1] ? nameParts[1].charAt(0) + '.' : '');
+    document.getElementById('lblUnidad').textContent = 'Unidad: ' + currentUser.unidad;
+    
+    aplicarReglasUnidad(currentUser.unidad);
+    
+    const dbKey = 'changCRM_v5_' + currentLogin.replace(/\s/g, ''); 
+    const storedData = localStorage.getItem(dbKey); 
+    misProspectos = storedData ? JSON.parse(storedData) : [];
+    renderList();
+}
+
+function aplicarReglasUnidad(unidadNombre) {
+    const reglas = CONFIG_UNIDADES[unidadNombre] || CONFIG_UNIDADES['Corporativo'];
+    document.getElementById('wrapperEtapa').style.display = reglas.mostrarEtapaProyecto ? 'block' : 'none';
+    document.getElementById('wrapperContacto').style.display = reglas.mostrarContactoCargo ? 'block' : 'none';
+    document.getElementById('wrapperValor').style.display = reglas.mostrarValorEstimado ? 'block' : 'none';
+    const st = document.getElementById('gTipo'); st.innerHTML = '';
+    reglas.tiposGestion.forEach(t => { st.innerHTML += `<option value="${t}">${t}</option>`; });
+}
+
+function saveData() { 
+    if(!currentLogin) return; 
+    localStorage.setItem('changCRM_v5_' + currentLogin.replace(/\s/g, ''), JSON.stringify(misProspectos)); 
+    dirty = false; 
+}
+
+function renderList() {
+    const container = document.getElementById('listContainer'); const term = document.getElementById('searchInput').value.toLowerCase();
+    const filtrados = misProspectos.filter(p => (currentFilter === 'todos' || p.estado === currentFilter) && (p.nombre.toLowerCase().includes(term)));
+    container.innerHTML = '';
+    const reglas = CONFIG_UNIDADES[currentUser.unidad] || CONFIG_UNIDADES['Corporativo'];
+    
+    if(filtrados.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:60px 20px; color:var(--muted); font-weight:600;">No hay prospectos en esta vista.</div>`;
+        return;
+    }
+
+    filtrados.reverse().forEach(p => {
+        const cssClass = p.estado.replace(/ /g, '-').replace(/[^a-zA-Z0-9-]/g, '');
+        container.innerHTML += `
+            <div class="card s-${cssClass}">
+                <div class="card-header"><div class="card-name">${p.nombre}</div><div class="card-date">${p.fecha || getShortDate()}</div></div>
+                ${(p.contacto && reglas.mostrarContactoCargo) ? `<div class="card-contact"><i data-lucide="user" width="12"></i> ${p.contacto}</div>` : ''}
+                ${(p.etapa && p.etapa !== 'No Aplica' && reglas.mostrarEtapaProyecto) ? `<div class="card-project"><i data-lucide="building-2" width="16"></i> ${p.etapa}</div>` : ''}
+                ${(p.valor && reglas.mostrarValorEstimado) ? `<div class="card-value"><i data-lucide="dollar-sign" width="16"></i> ${Number(p.valor).toLocaleString()} USD</div>` : ''}
+                <div class="card-status"><div class="status-dot"></div>${p.estado}</div>
+                <div class="card-actions">
+                    <button class="btn-action btn-gestiones" onclick="openGestiones('${p.id}')"><i data-lucide="clipboard-list" width="16"></i> Gestiones (${p.gestiones?.length || 0})</button>
+                    <button class="btn-action btn-wsp" onclick="abrirWhatsApp('${p.telefono}', '${p.nombre}')"><i data-lucide="message-circle" width="16"></i> WhatsApp</button>
+                    <button class="btn-action btn-edit" onclick="openProspectModal('${p.id}')"><i data-lucide="edit-2" width="16"></i></button>
+                </div>
+            </div>`;
+    });
+    lucide.createIcons();
+}
+
+function setFilter(estado, btn) { currentFilter = estado; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderList(); }
+function checkPerdido() { document.getElementById('divMotivo').style.display = (document.getElementById('pEstado').value === 'Perdido') ? 'block' : 'none'; }
+
+function openProspectModal(id = null) {
+    const modal = document.getElementById('modalProspecto');
+    ['pId', 'pNombre', 'pTelefono', 'pValor', 'pContacto'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('pEtapa').selectedIndex = 0; document.getElementById('pEstado').selectedIndex = 0; document.getElementById('divMotivo').style.display = 'none';
+    if(id) {
+        const p = misProspectos.find(x => x.id === id);
+        if(p) {
+            document.getElementById('pId').value = p.id; document.getElementById('pNombre').value = p.nombre; document.getElementById('pTelefono').value = p.telefono || '';
+            document.getElementById('pValor').value = p.valor || ''; document.getElementById('pContacto').value = p.contacto || '';
+            document.getElementById('pEtapa').value = p.etapa || 'No Aplica'; document.getElementById('pEstado').value = p.estado;
+            if(p.estado === 'Perdido') { document.getElementById('divMotivo').style.display = 'block'; document.getElementById('pMotivo').value = p.motivoPerdida || ''; }
+            document.getElementById('btnEliminar').style.display = 'block';
+        }
+    } else { document.getElementById('btnEliminar').style.display = 'none'; }
+    modal.classList.add('show');
+}
+
+function saveProspect() {
+    const id = document.getElementById('pId').value; const nombre = document.getElementById('pNombre').value.trim();
+    if(!nombre) { toast('⚠️', 'Falta el nombre'); return; }
+    const obj = {
+        id: id || Date.now().toString(), 
+        nombre: nombre, 
+        telefono: document.getElementById('pTelefono').value,
+        valor: document.getElementById('pValor').value, 
+        contacto: document.getElementById('pContacto').value,
+        etapa: document.getElementById('pEtapa').value, 
+        estado: document.getElementById('pEstado').value,
+        motivoPerdida: document.getElementById('pEstado').value === 'Perdido' ? document.getElementById('pMotivo').value : null,
+        vendedor: currentUser.name, 
+        fecha: id ? misProspectos.find(x => x.id === id).fecha : getShortDate(),
+        gestiones: id ? misProspectos.find(x => x.id === id).gestiones : []
+    };
+    if(id) { const idx = misProspectos.findIndex(x => x.id === id); misProspectos[idx] = obj; } else { misProspectos.push(obj); }
+    dirty = true; saveData(); closeModal('modalProspecto'); renderList();
+    toast('✅', 'Cliente Guardado');
+}
+
+function deleteProspect() { if(confirm('¿Eliminar?')) { misProspectos = misProspectos.filter(x => x.id !== document.getElementById('pId').value); dirty = true; saveData(); closeModal('modalProspecto'); renderList(); } }
+
+function openGestiones(id) {
+    const p = misProspectos.find(x => x.id === id); if(!p) return;
+    document.getElementById('gProspectId').value = p.id; document.getElementById('gClientName').textContent = p.nombre;
+    document.getElementById('gCondicion').value = 'N/A'; document.getElementById('gFechaRecibido').value = ''; document.getElementById('gFechaEntrega').value = ''; document.getElementById('gGPS').value = '';
+    const b = document.getElementById('btnGPS'); b.innerHTML = `<i data-lucide="map-pin" width="16"></i> Capturar GPS`; b.style.color = 'var(--text)'; b.style.borderColor = 'var(--border)';
+    if(!p.gestiones) p.gestiones = []; renderTimeline(p.gestiones); document.getElementById('modalGestiones').classList.add('show');
+    lucide.createIcons();
+}
+
+function renderTimeline(gs) {
+    const container = document.getElementById('timelineContainer'); container.innerHTML = '';
+    [...gs].reverse().forEach(g => {
+        let icon = g.tipo.includes('WhatsApp') ? 'message-circle' : (g.tipo.includes('Email') ? 'mail' : (g.tipo.includes('Llamada') ? 'phone' : 'user'));
+        let maps = g.gps ? `<a href="https://www.google.com/maps/search/?api=1&query=${g.gps}" target="_blank" style="color:var(--blue); font-weight:700;"><i data-lucide="map" width="12"></i> Ver Mapa</a>` : '';
+        container.innerHTML += `
+            <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <div class="tl-header"><span><i data-lucide="${icon}" width="14"></i> ${g.tipo}</span><span class="tl-time">${g.fecha} ${g.hora}</span></div>
+                <div class="tl-content">
+                    <div style="margin-bottom:4px">${g.texto}</div>
+                    ${g.fechaEntrega ? `<div style="font-size:11px; color:var(--muted)">Entrega: ${g.fechaEntrega}</div>` : ''} 
+                    ${maps}
+                </div>
+                <div class="tl-next-action">Sig: ${g.proxima} <span style="font-size:10px; color:var(--muted)">(${g.registro})</span></div>
+            </div>`;
+    });
+    lucide.createIcons();
+}
+
+function saveGestion() {
+    const p = misProspectos.find(x => x.id === document.getElementById('gProspectId').value);
+    const texto = document.getElementById('gNota').value.trim();
+    if(!texto) { toast('⚠️', 'Añade un comentario'); return; }
+    p.gestiones.push({
+        id: Date.now(), fecha: getShortDate(), hora: getTime(),
+        tipo: document.getElementById('gTipo').value, registro: document.getElementById('gRegistro').value,
+        proxima: document.getElementById('gProxima').value, condicion: document.getElementById('gCondicion').value,
+        fechaRecibido: document.getElementById('gFechaRecibido').value, fechaEntrega: document.getElementById('gFechaEntrega').value,
+        gps: document.getElementById('gGPS').value, texto: texto, autor: currentUser.name 
+    });
+    dirty = true; saveData(); renderTimeline(p.gestiones); document.getElementById('gNota').value = ''; renderList();
+    toast('💾', 'Gestión guardada');
+}
+
+function calcularSemaforo() {
+    const fr = document.getElementById('gFechaRecibido').value; const fe = document.getElementById('gFechaEntrega').value;
+    const s = document.getElementById('gSemaforo');
+    if(fr && fe) {
+        const diff = Math.ceil((new Date(fe) - new Date(fr)) / 86400000);
+        s.style.display = 'block';
+        if(diff < 0) s.innerHTML = '<span style="color:var(--red)">🔴 Error: Fecha entrega anterior a pedido</span>';
+        else if(diff <= 3) s.innerHTML = `<span style="color:var(--red)">🔴 Entrega en ${diff} días (Urgente)</span>`;
+        else if(diff <= 7) s.innerHTML = `<span style="color:var(--yel)">🟡 Entrega en ${diff} días</span>`;
+        else s.innerHTML = `<span style="color:var(--green)">🟢 Entrega en ${diff} días</span>`;
+    }
+}
+
+function capturarGPS() {
+    const b = document.getElementById('btnGPS'); 
+    b.innerHTML = '<i data-lucide="loader" width="16" class="spin"></i> Buscando...';
+    lucide.createIcons();
+
+    if (!navigator.geolocation) {
+        toast('❌', 'GPS no soportado');
+        b.innerHTML = '❌ Sin GPS';
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            document.getElementById('gGPS').value = `${position.coords.latitude},${position.coords.longitude}`;
+            b.innerHTML = '✅ GPS Listo';
+            b.style.color = 'var(--green)';
+            b.style.borderColor = 'var(--green)';
+            lucide.createIcons();
+            toast('📍', 'Ubicación capturada');
+        },
+        (error) => {
+            let msg = 'Error GPS';
+            if (window.location.protocol !== 'https:') {
+                msg = 'Requiere HTTPS';
+                toast('⚠️', 'El GPS solo funciona en sitios con HTTPS seguro.');
+            } else {
+                switch(error.code) {
+                    case error.PERMISSION_DENIED: 
+                        msg = 'Permiso denegado'; 
+                        toast('❌', 'Habilitar ubicación en el candado del navegador.');
+                        break;
+                    case error.POSITION_UNAVAILABLE: 
+                        msg = 'No disponible'; 
+                        break;
+                    case error.TIMEOUT: 
+                        msg = 'Tiempo agotado'; 
+                        break;
+                }
+            }
+            b.innerHTML = '❌ ' + msg;
+            b.style.color = 'var(--red)';
+            b.style.borderColor = 'var(--red)';
+            lucide.createIcons();
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+}
+
+function exportarExcel() {
+    if(misProspectos.length === 0) { toast('⚠️','No hay datos'); return; }
+    let csv = "Fecha,Vendedor,Cliente,Contacto,Telefono,Valor,Estado\n";
+    misProspectos.forEach(p => {
+        csv += `${p.fecha},${p.vendedor},"${p.nombre}","${p.contacto}",${p.telefono},${p.valor},${p.estado}\n`;
+    });
+    const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); 
+    a.download = `Reporte_${currentUser.name.replace(/\s/g,'_')}.csv`; a.click();
+}
+
+function abrirWhatsApp(t, n) { window.open(`https://wa.me/${t?.replace(/\D/g,'')}?text=Hola%20${n},%20te%20escribo%20de%20Chang%20Commercial...`, '_blank'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function toast(i, m) { const t = document.getElementById('toast'); document.getElementById('tIcon').textContent = i; document.getElementById('tMsg').textContent = m; t.style.display = 'flex'; setTimeout(() => t.style.display = 'none', 3000); }
+setInterval(() => { if(dirty && currentUser) { saveData(); document.getElementById('autoToast').style.opacity = '1'; setTimeout(() => document.getElementById('autoToast').style.opacity = '0', 2000); } }, 30000);
+</script>
+</body>
+</html>
